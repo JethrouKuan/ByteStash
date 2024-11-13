@@ -2,13 +2,9 @@ import React, { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 import { getSharedSnippet } from '../../../api/share';
 import { Snippet } from '../../../types/types';
-import FullCodeBlock from '../FullCodeBlock';
-import CategoryList from '../categories/CategoryList';
-import { FileCode, Clock } from 'lucide-react';
-import { getLanguageLabel } from '../../../utils/languageUtils';
-import { formatDistanceToNow } from 'date-fns';
 import { useAuth } from '../../../context/AuthContext';
 import LoginPage from '../../auth/LoginPage';
+import FullCodeView from '../FullCodeView';
 
 const SharedSnippetView: React.FC = () => {
   const { shareId } = useParams<{ shareId: string }>();
@@ -77,48 +73,7 @@ const SharedSnippetView: React.FC = () => {
   return (
     <div className="min-h-screen bg-gray-900 text-gray-100 p-8">
       <div className="max-w-4xl mx-auto">
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold mb-4">{snippet.title}</h1>
-          <p className="text-gray-300 mb-4">{snippet.description}</p>
-          
-          <div className="flex items-center gap-4 text-sm text-gray-400">
-            <div className="flex items-center gap-1">
-              <Clock size={16} />
-              <span>Updated {formatDistanceToNow(new Date(snippet.updated_at), { addSuffix: true })}</span>
-            </div>
-          </div>
-
-          {snippet.categories.length > 0 && (
-            <CategoryList
-              categories={snippet.categories}
-              onCategoryClick={() => {}}
-              className="mt-4"
-              variant="clickable"
-              showAll={true}
-            />
-          )}
-        </div>
-
-        <div className="space-y-6">
-          {snippet.fragments.map((fragment, index) => (
-            <div key={index} className="bg-gray-700 rounded-lg overflow-hidden">
-              <div className="flex items-center justify-between px-4 pt-4">
-                <div className="flex items-center gap-2">
-                  <FileCode size={16} className="text-gray-400" />
-                  <span className="text-sm font-medium text-gray-200">{fragment.file_name}</span>
-                </div>
-                <span className="text-sm text-gray-400">{getLanguageLabel(fragment.language)}</span>
-              </div>
-              <div className="p-4">
-                <FullCodeBlock 
-                  code={fragment.code} 
-                  language={fragment.language} 
-                  showLineNumbers={true}
-                />
-              </div>
-            </div>
-          ))}
-        </div>
+        <FullCodeView snippet={snippet} />
       </div>
     </div>
   );
