@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
-import { getSharedSnippet } from '../../../api/share';
-import { Snippet } from '../../../types/types';
-import { useAuth } from '../../../context/AuthContext';
-import LoginPage from '../../auth/LoginPage';
-import FullCodeView from '../FullCodeView';
+import { Snippet } from '../../../types/snippets';
+import { useAuth } from '../../../hooks/useAuth';
+import { getSharedSnippet } from '../../../utils/api/share';
+import { LoginPage } from '../../auth/LoginPage';
+import { FullCodeView } from '../view/FullCodeView';
 
 const SharedSnippetView: React.FC = () => {
   const { shareId } = useParams<{ shareId: string }>();
