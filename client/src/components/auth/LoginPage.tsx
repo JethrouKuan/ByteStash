@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Link, Navigate } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
 import { PageContainer } from '../common/layout/PageContainer';
 import { login as loginApi } from '../../utils/api/auth';
@@ -8,7 +9,11 @@ export const LoginPage: React.FC = () => {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const { login } = useAuth();
+  const { login, isAuthenticated, authConfig } = useAuth();
+
+  if (isAuthenticated) {
+    return <Navigate to="/" replace />;
+  }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -16,9 +21,11 @@ export const LoginPage: React.FC = () => {
     setError('');
 
     try {
-      const token = await loginApi(username, password);
-      login(token);
-    } catch (err) {
+      const { token, user } = await loginApi(username, password);
+      if (token && user) {
+        login(token, user);
+      }
+    } catch (err: any) {
       setError('Invalid username or password');
     } finally {
       setIsLoading(false);
@@ -34,6 +41,14 @@ export const LoginPage: React.FC = () => {
           </h2>
           <p className="mt-2 text-center text-sm text-gray-400">
             Please sign in to continue
+            {authConfig?.allowNewAccounts && (
+              <>
+                {' or '}
+                <Link to="/register" className="text-blue-400 hover:text-blue-300">
+                  create an account
+                </Link>
+              </>
+            )}
           </p>
         </div>
 
