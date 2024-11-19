@@ -226,6 +226,7 @@ const SnippetStorage: React.FC = () => {
         showCategories={showCategories}
         expandCategories={expandCategories}
         showLineNumbers={showLineNumbers}
+        isPublicView={false}
       />
 
       <SnippetModal
@@ -261,6 +262,7 @@ const SnippetStorage: React.FC = () => {
         snippets={filteredSnippets}
         addSnippet={addSnippet}
         reloadSnippets={reloadSnippets}
+        isPublicView={false}
       />
 
       {snippetToShare && (
