@@ -1,25 +1,34 @@
 import React, { useState } from 'react';
+import { Link, Navigate } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
 import { PageContainer } from '../common/layout/PageContainer';
 import { login as loginApi } from '../../utils/api/auth';
+import { useToast } from '../../hooks/useToast';
 
 export const LoginPage: React.FC = () => {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const { login } = useAuth();
+  const { login, isAuthenticated, authConfig } = useAuth();
+  const { addToast } = useToast();
+
+  if (isAuthenticated) {
+    return <Navigate to="/" replace />;
+  }
+
+  if (authConfig && !authConfig.hasUsers) {
+    return <Navigate to="/register" replace />;
+  }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
-    setError('');
 
     try {
-      const token = await loginApi(username, password);
-      login(token);
-    } catch (err) {
-      setError('Invalid username or password');
+      const { token, user } = await loginApi(username, password);
+      login(token, user);
+    } catch (err: any) {
+      addToast('Invalid username or password', 'error');
     } finally {
       setIsLoading(false);
     }
@@ -34,16 +43,18 @@ export const LoginPage: React.FC = () => {
           </h2>
           <p className="mt-2 text-center text-sm text-gray-400">
             Please sign in to continue
+            {authConfig?.allowNewAccounts && (
+              <>
+                {' or '}
+                <Link to="/register" className="text-blue-400 hover:text-blue-300">
+                  create an account
+                </Link>
+              </>
+            )}
           </p>
         </div>
 
         <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
-          {error && (
-            <div className="text-red-500 text-sm text-center bg-red-500/10 py-2 px-4 rounded-md border border-red-500/20">
-              {error}
-            </div>
-          )}
-
           <div className="rounded-md shadow-sm -space-y-px">
             <div>
               <input
