@@ -87,6 +87,7 @@ const PublicSnippetStorage: React.FC = () => {
         onDuplicate={handleDuplicate}
         headerRight={<UserDropdown />}
         isPublicView={true}
+        isRecycleView={false}
         isAuthenticated={isAuthenticated}
       />
 
